@@ -4,8 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
 
-namespace Talabaty.Data;
-
+namespace Excel_Data_Centralizer;
 public class WarehouseDbContext : DbContext
 {
     public WarehouseDbContext(DbContextOptions<WarehouseDbContext> options)
