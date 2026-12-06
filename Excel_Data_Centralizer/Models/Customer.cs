@@ -10,7 +10,7 @@ namespace Excel_Data_Centralizer.Models
 
         public DateOnly SignupDate { get; set; }
         [ForeignKey(nameof(SignupDate))]
-        public CalendarDate SignupCalendar { get; set; } = null!;
+        public Calendar SignupCalendar { get; set; } = null!;
 
         [Required, MaxLength(100)]
         public string CityName { get; set; } = null!;
