@@ -4,10 +4,29 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
 
-namespace Excel_Data_Centralizer;
+namespace Excel_Data_Centralizer.Data;
+
 public class WarehouseDbContext : DbContext
 {
-    public const string ConnectionString = "Data Source=warehouse.db";
+    /// <summary>
+    /// Always the same file: warehouse.db in the project folder (the one containing the .csproj),
+    /// no matter whether the app runs from Visual Studio, bin/Debug, or the dotnet ef tools.
+    /// </summary>
+    public static string DatabasePath
+    {
+        get
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                if (dir.GetFiles("*.csproj").Length > 0)
+                    return Path.Combine(dir.FullName, "warehouse.db");
+            }
+
+            return Path.Combine(AppContext.BaseDirectory, "warehouse.db");
+        }
+    }
+
+    public static string ConnectionString => $"Data Source={DatabasePath}";
 
     public WarehouseDbContext(DbContextOptions<WarehouseDbContext> options)
         : base(options)
