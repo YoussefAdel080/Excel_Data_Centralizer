@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore.Design;
 namespace Excel_Data_Centralizer;
 public class WarehouseDbContext : DbContext
 {
+    public const string ConnectionString = "Data Source=warehouse.db";
+
     public WarehouseDbContext(DbContextOptions<WarehouseDbContext> options)
         : base(options)
     {
@@ -122,7 +124,7 @@ public class WarehouseDbContextFactory : IDesignTimeDbContextFactory<WarehouseDb
     public WarehouseDbContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<WarehouseDbContext>()
-            .UseSqlite("Data Source=talabaty_warehouse.db")
+            .UseSqlite(WarehouseDbContext.ConnectionString)
             .Options;
 
         return new WarehouseDbContext(options);
