@@ -1,6 +1,6 @@
-﻿using Excel_Data_Centralizer;
+using Excel_Data_Centralizer;
 using Microsoft.EntityFrameworkCore;
-using Excel_Data_Centralizer.Data;
+using Talabaty.Data;
 
 // Usage:
 //   dotnet run                       -> finds the Excel_Data_Files folder next to the project, loads if the db is empty
@@ -10,7 +10,7 @@ var reset = args.Contains("--reset");
 var folderArg = args.FirstOrDefault(a => !a.StartsWith("--"));
 
 var options = new DbContextOptionsBuilder<WarehouseDbContext>()
-    .UseSqlite(WarehouseDbContext.ConnectionString)
+    .UseSqlServer(WarehouseDbContext.ConnectionString)
     .Options;
 
 using var context = new WarehouseDbContext(options);
@@ -18,9 +18,10 @@ using var context = new WarehouseDbContext(options);
 try
 {
     var folder = WarehouseDataLoader.FindDataFolder(folderArg);
-    Console.WriteLine($"Database file: {WarehouseDbContext.DatabasePath}");
+    var target = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(WarehouseDbContext.ConnectionString);
+    Console.WriteLine($"Database: {target.InitialCatalog} on {target.DataSource}");
 
-    context.Database.Migrate();   // creates the database and applies migrations
+    context.Database.Migrate();   // creates the database (if missing) and applies migrations
     new WarehouseDataLoader(context, folder).LoadAll(reset);
     return 0;
 }

@@ -15,12 +15,12 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "DimCalendar",
                 columns: table => new
                 {
-                    Date = table.Column<DateOnly>(type: "TEXT", nullable: false),
-                    Year = table.Column<int>(type: "INTEGER", nullable: false),
-                    Quarter = table.Column<string>(type: "TEXT", maxLength: 2, nullable: false),
-                    MonthNo = table.Column<int>(type: "INTEGER", nullable: false),
-                    Month = table.Column<string>(type: "TEXT", maxLength: 3, nullable: false),
-                    YearMonth = table.Column<string>(type: "TEXT", maxLength: 7, nullable: false)
+                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    Quarter = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: false),
+                    MonthNo = table.Column<int>(type: "int", nullable: false),
+                    Month = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    YearMonth = table.Column<string>(type: "nvarchar(7)", maxLength: 7, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -31,7 +31,7 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "DimCity",
                 columns: table => new
                 {
-                    CityName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
+                    CityName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -42,10 +42,10 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "DimPromo",
                 columns: table => new
                 {
-                    PromoCode = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
-                    Offer = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
-                    Period = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
-                    FundedBy = table.Column<string>(type: "TEXT", maxLength: 50, nullable: true)
+                    PromoCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Offer = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Period = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    FundedBy = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -56,9 +56,9 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "RefCostAssumptions",
                 columns: table => new
                 {
-                    Item = table.Column<string>(type: "TEXT", maxLength: 150, nullable: false),
-                    Value = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Unit = table.Column<string>(type: "TEXT", maxLength: 20, nullable: true)
+                    Item = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Value = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Unit = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -69,10 +69,10 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "RefManagers",
                 columns: table => new
                 {
-                    ManagerEmail = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
-                    ManagerName = table.Column<string>(type: "TEXT", maxLength: 150, nullable: false),
-                    Scope = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                    ScopeValue = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
+                    ManagerEmail = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    ManagerName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Scope = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    ScopeValue = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -83,9 +83,9 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "DimRider",
                 columns: table => new
                 {
-                    RiderId = table.Column<string>(type: "TEXT", maxLength: 10, nullable: false),
-                    CityName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    JoinDate = table.Column<DateOnly>(type: "TEXT", nullable: false)
+                    RiderId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    CityName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    JoinDate = table.Column<DateOnly>(type: "date", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -108,9 +108,9 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "DimZone",
                 columns: table => new
                 {
-                    ZoneId = table.Column<string>(type: "TEXT", maxLength: 10, nullable: false),
-                    ZoneName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    CityName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
+                    ZoneId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    ZoneName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    CityName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -127,20 +127,20 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "RefTargets",
                 columns: table => new
                 {
-                    Year = table.Column<int>(type: "INTEGER", nullable: false),
-                    CityName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Jan = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Feb = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Mar = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Apr = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    May = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Jun = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Jul = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Aug = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Sep = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Oct = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Nov = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Dec = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false)
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    CityName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Jan = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Feb = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Mar = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Apr = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    May = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Jun = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Jul = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Aug = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Sep = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Oct = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Nov = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Dec = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -157,11 +157,12 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "DimCustomer",
                 columns: table => new
                 {
-                    CustomerId = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                    SignupDate = table.Column<DateOnly>(type: "TEXT", nullable: false),
-                    CityName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    ZoneId = table.Column<string>(type: "TEXT", maxLength: 10, nullable: false),
-                    AcquisitionPromoCode = table.Column<string>(type: "TEXT", maxLength: 50, nullable: true)
+                    CustomerId = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    SignupDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    CityName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    ZoneId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    AcquisitionPromoCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Reordered60D = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -196,13 +197,13 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "DimRestaurant",
                 columns: table => new
                 {
-                    RestaurantId = table.Column<string>(type: "TEXT", maxLength: 10, nullable: false),
-                    RestaurantName = table.Column<string>(type: "TEXT", maxLength: 150, nullable: false),
-                    ZoneId = table.Column<string>(type: "TEXT", maxLength: 10, nullable: false),
-                    Type = table.Column<string>(type: "TEXT", maxLength: 50, nullable: true),
-                    Cuisine = table.Column<string>(type: "TEXT", maxLength: 50, nullable: true),
-                    CommissionPct = table.Column<decimal>(type: "TEXT", precision: 5, scale: 4, nullable: false),
-                    JoinDate = table.Column<DateOnly>(type: "TEXT", nullable: false)
+                    RestaurantId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    RestaurantName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    ZoneId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Cuisine = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CommissionPct = table.Column<decimal>(type: "decimal(5,4)", precision: 5, scale: 4, nullable: false),
+                    JoinDate = table.Column<DateOnly>(type: "date", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -225,20 +226,21 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "FactOrders",
                 columns: table => new
                 {
-                    OrderId = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                    OrderDateTime = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    OrderDate = table.Column<DateOnly>(type: "TEXT", nullable: false),
-                    CustomerId = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                    RestaurantId = table.Column<string>(type: "TEXT", maxLength: 10, nullable: false),
-                    ZoneId = table.Column<string>(type: "TEXT", maxLength: 10, nullable: false),
-                    RiderId = table.Column<string>(type: "TEXT", maxLength: 10, nullable: true),
-                    PromoCode = table.Column<string>(type: "TEXT", maxLength: 50, nullable: true),
-                    Subtotal = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    Fee = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    PromoDiscount = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false),
-                    DeliveryMinutes = table.Column<double>(type: "REAL", nullable: true),
-                    Status = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    CancelReason = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true)
+                    OrderId = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    OrderDateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    OrderDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    CustomerId = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    RestaurantId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    ZoneId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    RiderId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    PromoCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Subtotal = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Fee = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    PromoDiscount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    DeliveryMinutes = table.Column<double>(type: "float", nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Peak = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    CancelReason = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -285,14 +287,14 @@ namespace Excel_Data_Centralizer.Migrations
                 name: "FactComplaints",
                 columns: table => new
                 {
-                    TicketId = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                    OrderId = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    ResolvedAt = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    CreatedDate = table.Column<DateOnly>(type: "TEXT", nullable: false),
-                    ResolvedDate = table.Column<DateOnly>(type: "TEXT", nullable: true),
-                    Category = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
-                    RefundEgp = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false)
+                    TicketId = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    OrderId = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ResolvedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    ResolvedDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    Category = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    RefundEgp = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false)
                 },
                 constraints: table =>
                 {

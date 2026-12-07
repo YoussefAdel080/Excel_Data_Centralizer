@@ -1,32 +1,20 @@
-﻿#nullable enable
-using Excel_Data_Centralizer.Models;
+#nullable enable
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Talabaty.Models;
 
-
-namespace Excel_Data_Centralizer.Data;
+namespace Talabaty.Data;
 
 public class WarehouseDbContext : DbContext
 {
     /// <summary>
-    /// Always the same file: warehouse.db in the project folder (the one containing the .csproj),
-    /// no matter whether the app runs from Visual Studio, bin/Debug, or the dotnet ef tools.
+    /// SQL Server connection string. Set the WAREHOUSE_CONN environment variable to point at
+    /// your server (local SQL Server, Azure SQL, ...). Without it, SQL Server LocalDB is used
+    /// (installed with Visual Studio).
     /// </summary>
-    public static string DatabasePath
-    {
-        get
-        {
-            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
-            {
-                if (dir.GetFiles("*.csproj").Length > 0)
-                    return Path.Combine(dir.FullName, "warehouse.db");
-            }
-
-            return Path.Combine(AppContext.BaseDirectory, "warehouse.db");
-        }
-    }
-
-    public static string ConnectionString => $"Data Source={DatabasePath}";
+    public static string ConnectionString =>
+        Environment.GetEnvironmentVariable("WAREHOUSE_CONN")
+        ?? @"Server=(localdb)\MSSQLLocalDB;Database=TalabatyWarehouse;Trusted_Connection=True;TrustServerCertificate=True";
 
     public WarehouseDbContext(DbContextOptions<WarehouseDbContext> options)
         : base(options)
@@ -34,7 +22,7 @@ public class WarehouseDbContext : DbContext
     }
 
     // Dimensions
-    public DbSet<Calendar> Calendar { get; set; } = null!;
+    public DbSet<CalendarDate> Calendar { get; set; } = null!;
     public DbSet<City> Cities { get; set; } = null!;
     public DbSet<Zone> Zones { get; set; } = null!;
     public DbSet<Restaurant> Restaurants { get; set; } = null!;
@@ -47,7 +35,7 @@ public class WarehouseDbContext : DbContext
     public DbSet<Complaint> Complaints { get; set; } = null!;
 
     // Reference / planning
-    public DbSet<Cost> CostAssumptions { get; set; } = null!;
+    public DbSet<CostAssumption> CostAssumptions { get; set; } = null!;
     public DbSet<Target> Targets { get; set; } = null!;
     public DbSet<Manager> Managers { get; set; } = null!;
 
@@ -56,7 +44,7 @@ public class WarehouseDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         // Table names
-        modelBuilder.Entity<Calendar>().ToTable("DimCalendar");
+        modelBuilder.Entity<CalendarDate>().ToTable("DimCalendar");
         modelBuilder.Entity<City>().ToTable("DimCity");
         modelBuilder.Entity<Zone>().ToTable("DimZone");
         modelBuilder.Entity<Restaurant>().ToTable("DimRestaurant");
@@ -65,7 +53,7 @@ public class WarehouseDbContext : DbContext
         modelBuilder.Entity<Customer>().ToTable("DimCustomer");
         modelBuilder.Entity<Order>().ToTable("FactOrders");
         modelBuilder.Entity<Complaint>().ToTable("FactComplaints");
-        modelBuilder.Entity<Cost>().ToTable("RefCostAssumptions");
+        modelBuilder.Entity<CostAssumption>().ToTable("RefCostAssumptions");
         modelBuilder.Entity<Target>().ToTable("RefTargets");
         modelBuilder.Entity<Manager>().ToTable("RefManagers");
 
@@ -77,7 +65,7 @@ public class WarehouseDbContext : DbContext
         }
 
         // Calendar: Date is the key and is supplied by you, never generated
-        modelBuilder.Entity<Calendar>(e =>
+        modelBuilder.Entity<CalendarDate>(e =>
         {
             e.HasKey(c => c.Date);
             e.Property(c => c.Date).ValueGeneratedNever();
@@ -143,7 +131,7 @@ public class WarehouseDbContextFactory : IDesignTimeDbContextFactory<WarehouseDb
     public WarehouseDbContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<WarehouseDbContext>()
-            .UseSqlite(WarehouseDbContext.ConnectionString)
+            .UseSqlServer(WarehouseDbContext.ConnectionString)
             .Options;
 
         return new WarehouseDbContext(options);

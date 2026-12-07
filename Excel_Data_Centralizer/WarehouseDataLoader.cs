@@ -1,9 +1,11 @@
 #nullable enable
-using Excel_Data_Centralizer.Data;
-using Excel_Data_Centralizer.Models;
-using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
+// If you changed the namespaces of the models / context to Excel_Data_Centralizer,
+// delete these two lines.
+using Talabaty.Data;
+using Talabaty.Models;
 
 namespace Excel_Data_Centralizer;
 
@@ -129,6 +131,7 @@ public sealed class WarehouseDataLoader
             CityName = NormalizeCity(r.Text("City")),
             ZoneId = r.Text("ZoneID"),
             AcquisitionPromoCode = NoneToNull(r.TextOpt("AcquisitionPromo", "AcquisitionPromoCode")),
+            Reordered60D = r.BoolReq("Reordered60d"),   // 0 / 1
         }).ToList();
 
         var orders = Rows(OrdersFile).Select(r =>
@@ -149,6 +152,7 @@ public sealed class WarehouseDataLoader
                 PromoDiscount = r.DecimalOpt("Discount", "PromoDiscount") ?? 0m,
                 DeliveryMinutes = r.DoubleOpt("DeliveryMinutes"),     // empty for cancelled orders
                 Status = r.Text("Status"),
+                Peak = NormalizePeak(r.Text("Peak")),                 // "Peak" / "Off Peak"
                 CancelReason = NoneToNull(r.TextOpt("CancelReason")), // "Not Applicable" -> null
             };
         }).ToList();
@@ -170,7 +174,7 @@ public sealed class WarehouseDataLoader
             };
         }).ToList();
 
-        var costs = Rows(CostsFile).Select(r => new Cost
+        var costs = Rows(CostsFile).Select(r => new CostAssumption
         {
             Item = r.Text("Item"),
             Value = r.DecimalReq("Value"),
@@ -184,18 +188,9 @@ public sealed class WarehouseDataLoader
             {
                 Year = r.IntReq("Year"),
                 CityName = NormalizeCity(r.Text("City")),
-                Jan = M("Jan"),
-                Feb = M("Feb"),
-                Mar = M("Mar"),
-                Apr = M("Apr"),
-                May = M("May"),
-                Jun = M("Jun"),
-                Jul = M("Jul"),
-                Aug = M("Aug"),
-                Sep = M("Sep"),
-                Oct = M("Oct"),
-                Nov = M("Nov"),
-                Dec = M("Dec"),
+                Jan = M("Jan"), Feb = M("Feb"), Mar = M("Mar"), Apr = M("Apr"),
+                May = M("May"), Jun = M("Jun"), Jul = M("Jul"), Aug = M("Aug"),
+                Sep = M("Sep"), Oct = M("Oct"), Nov = M("Nov"), Dec = M("Dec"),
             };
         }).ToList();
 
@@ -239,6 +234,14 @@ public sealed class WarehouseDataLoader
         CheckFk("FactOrders", "RiderID", orders, x => x.RiderId, riderIds);
         CheckFk("FactOrders", "PromoCode", orders, x => x.PromoCode, promoCodes);
         CheckFk("FactComplaints", "OrderID", complaints, x => x.OrderId, orderIds);
+
+        var badPeak = orders.Select(o => o.Peak)
+            .Where(p => p is not ("Peak" or "Off Peak"))
+            .Distinct().Take(5).ToList();
+        if (badPeak.Count > 0)
+        {
+            _problems.Add($"FactOrders.Peak: expected 'Peak' or 'Off Peak', found e.g. {string.Join(", ", badPeak.Select(p => $"'{p}'"))}");
+        }
 
         if (_problems.Count > 0)
         {
@@ -296,7 +299,7 @@ public sealed class WarehouseDataLoader
     }
 
     /// <summary>One row per day from the earliest to the latest date used anywhere.</summary>
-    private static List<Models.Calendar> BuildCalendar(
+    private static List<CalendarDate> BuildCalendar(
         List<Order> orders, List<Complaint> complaints, List<Customer> customers,
         List<Restaurant> restaurants, List<Rider> riders)
     {
@@ -314,10 +317,10 @@ public sealed class WarehouseDataLoader
         var max = dates.Max();
         Console.WriteLine($"  calendar range: {min:yyyy-MM-dd} to {max:yyyy-MM-dd}");
 
-        var result = new List<Models.Calendar>();
+        var result = new List<CalendarDate>();
         for (var d = min; d <= max; d = d.AddDays(1))
         {
-            result.Add(new Models.Calendar
+            result.Add(new CalendarDate
             {
                 Date = d,
                 Year = d.Year,
@@ -333,6 +336,18 @@ public sealed class WarehouseDataLoader
 
     private static string NormalizeCity(string city) =>
         Inv.TextInfo.ToTitleCase(city.Trim().ToLowerInvariant());
+
+    /// <summary>Accepts "peak", "OFF PEAK", "off-peak"... and returns "Peak" or "Off Peak"; anything else is kept and reported.</summary>
+    private static string NormalizePeak(string value)
+    {
+        var key = new string(value.Where(char.IsLetter).Select(char.ToLowerInvariant).ToArray());
+        return key switch
+        {
+            "peak" => "Peak",
+            "offpeak" => "Off Peak",
+            _ => value,
+        };
+    }
 
     private static string? NoneToNull(string? value) =>
         value is null || NoValueMarkers.Contains(value) ? null : value;
@@ -598,6 +613,18 @@ internal sealed class CsvRow
         decimal.TryParse(v, NumberStyles.Number, Inv, out var d)
             ? d
             : throw Err($"cannot read '{v}' as a number in column '{column}'.");
+
+    // ----- flags (0/1) -----
+    public bool BoolReq(params string[] names)
+    {
+        var v = Raw(names, true)!;
+        switch (v.Trim().ToLowerInvariant())
+        {
+            case "1": case "1.0": case "true": case "yes": case "y": return true;
+            case "0": case "0.0": case "false": case "no": case "n": return false;
+            default: throw Err($"cannot read '{v}' as 0/1 in column '{names[0]}'.");
+        }
+    }
 
     // ----- dates -----
     public DateOnly DateReq(params string[] names) =>

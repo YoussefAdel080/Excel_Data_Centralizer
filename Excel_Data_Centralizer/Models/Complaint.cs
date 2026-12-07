@@ -1,36 +1,37 @@
-﻿using Microsoft.EntityFrameworkCore;
+#nullable enable
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
-namespace Excel_Data_Centralizer.Models
+namespace Talabaty.Models;
+
+public class Complaint
 {
-    public class Complaint
-    {
-        [Key, MaxLength(20)]
-        public string TicketId { get; set; } = null!;     // TK003902
+    [Key, MaxLength(20)]
+    public string TicketId { get; set; } = null!;     // TK003902
 
-        [Required, MaxLength(20)]
-        public string OrderId { get; set; } = null!;
-        [ForeignKey(nameof(OrderId))]
-        public Order Order { get; set; } = null!;
+    [Required, MaxLength(20)]
+    public string OrderId { get; set; } = null!;
+    [ForeignKey(nameof(OrderId))]
+    public Order Order { get; set; } = null!;
 
-        // Full timestamps (keep time of day)
-        public DateTime CreatedAt { get; set; }
-        public DateTime? ResolvedAt { get; set; }
+    // Full timestamps (keep time of day)
+    public DateTime CreatedAt { get; set; }
+    public DateTime? ResolvedAt { get; set; }
 
-        // Date keys into the Calendar dimension (role-playing: created / resolved)
-        public DateOnly CreatedDate { get; set; }
-        [ForeignKey(nameof(CreatedDate))]
-        public Calendar CreatedCalendar { get; set; } = null!;
+    // Date keys into the Calendar dimension (role-playing: created / resolved)
+    public DateOnly CreatedDate { get; set; }
+    [ForeignKey(nameof(CreatedDate))]
+    public CalendarDate CreatedCalendar { get; set; } = null!;
 
-        public DateOnly? ResolvedDate { get; set; }
-        [ForeignKey(nameof(ResolvedDate))]
-        public Calendar? ResolvedCalendar { get; set; }
+    public DateOnly? ResolvedDate { get; set; }
+    [ForeignKey(nameof(ResolvedDate))]
+    public CalendarDate? ResolvedCalendar { get; set; }
 
-        [MaxLength(100)]
-        public string? Category { get; set; }             // Rider behaviour, ...
+    [MaxLength(100)]
+    public string? Category { get; set; }             // Rider behaviour, ...
 
-        [Precision(18, 2)]
-        public decimal RefundEgp { get; set; }
-    }
+    [Precision(18, 2)]
+    public decimal RefundEgp { get; set; }
 }
